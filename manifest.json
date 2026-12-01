@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "SitePassport",
+  "version": "1.2.0",
+  "description": "AI 用户脚本、网站自动填表与推广文案助手。",
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  },
+  "minimum_chrome_version": "135",
+  "permissions": [
+    "activeTab",
+    "alarms",
+    "storage",
+    "unlimitedStorage",
+    "userScripts"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "SitePassport - AI 用户脚本与网站助手",
+    "default_icon": {
+      "16": "assets/icons/icon-16.png",
+      "32": "assets/icons/icon-32.png",
+      "48": "assets/icons/icon-48.png",
+      "128": "assets/icons/icon-128.png"
+    }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["illegal-site-filter.js", "content.js", "userscript-panel.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/icons/sitepassport-logo.png"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

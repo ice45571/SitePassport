@@ -1,0 +1,11 @@
+*.zip
+*.crx
+*.pem
+.DS_Store
+.env
+.env.*
+designs/
+node_modules/
+local/
+*.csv
+autocomment-config-*.json

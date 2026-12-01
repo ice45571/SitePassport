@@ -1,0 +1,1341 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>批量自动化 · SitePassport</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      :root {
+        --bg-page: #f8fafc;
+        --card-bg: #ffffff;
+        --card-border: #e2e8f0;
+        --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --text-light: #94a3b8;
+        --primary: #ea580c;
+        --primary-hover: #c2410c;
+        --primary-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        --accent-indigo: #6366f1;
+        --accent-blue: #3b82f6;
+        --success: #10b981;
+        --success-bg: #ecfdf5;
+        --warning: #f59e0b;
+        --warning-bg: #fffbeb;
+        --danger: #ef4444;
+        --danger-bg: #fef2f2;
+        --radius-lg: 16px;
+        --radius-md: 10px;
+        --radius-sm: 6px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+          'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        background-color: var(--bg-page);
+        color: var(--text-main);
+        line-height: 1.5;
+        padding: 24px 20px 60px;
+      }
+
+      .container {
+        max-width: 1440px;
+        width: 95%;
+        margin: 0 auto;
+      }
+
+      /* ==================== 顶部导航区 ==================== */
+      .header-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        padding: 0 4px;
+      }
+
+      .brand-block {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+        filter: drop-shadow(0 6px 14px rgba(234, 88, 12, 0.22));
+      }
+
+      .brand-text h1 {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text-main);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(234, 88, 12, 0.1);
+        color: var(--primary);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .brand-subtitle {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-top: 3px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* ==================== 卡片通用样式 ==================== */
+      .card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--card-shadow);
+        padding: 22px 24px;
+        margin-bottom: 20px;
+        position: relative;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+
+      .card:hover {
+        box-shadow: 0 8px 26px -4px rgba(15, 23, 42, 0.08);
+      }
+
+      .card-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .card-title-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        background: #f1f5f9;
+        font-size: 13px;
+      }
+
+      /* ==================== 双栏网格布局 ==================== */
+      .batch-dashboard {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 24px;
+        align-items: start;
+        margin-bottom: 24px;
+      }
+
+      @media (max-width: 1024px) {
+        .batch-dashboard {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+      }
+
+      /* ==================== 站点选择 ==================== */
+      .profile-section {
+        margin-bottom: 18px;
+      }
+
+      .profile-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .profile-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        color: #334155;
+        transition: all 0.15s ease;
+      }
+
+      .profile-item:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+      }
+
+      .profile-item input[type='checkbox'] {
+        accent-color: var(--primary);
+        cursor: pointer;
+      }
+
+      .profile-summary {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 6px;
+      }
+
+      /* ==================== 现代化上传区域 ==================== */
+      .upload-zone {
+        border: 2px dashed #cbd5e1;
+        border-radius: var(--radius-md);
+        padding: 32px 24px;
+        text-align: center;
+        cursor: pointer;
+        background-color: #f8fafc;
+        transition: all 0.22s ease;
+        position: relative;
+      }
+
+      .upload-zone:hover,
+      .upload-zone.drag-over {
+        border-color: var(--primary);
+        background-color: #fff7ed;
+        transform: translateY(-1px);
+      }
+
+      .upload-zone.has-file {
+        border-color: var(--success);
+        background-color: var(--success-bg);
+      }
+
+      .upload-icon-svg {
+        width: 44px;
+        height: 44px;
+        margin-bottom: 10px;
+        fill: none;
+        stroke: var(--primary);
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        display: inline-block;
+      }
+
+      .upload-text {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 4px;
+      }
+
+      .upload-hint {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      input[type='file'] {
+        display: none;
+      }
+
+      /* 已选文件胶囊 */
+      .file-info {
+        display: none;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+        padding: 10px 16px;
+        background: #f0fdf4;
+        border-radius: var(--radius-sm);
+        border: 1px solid #bbf7d0;
+      }
+
+      .file-info.visible {
+        display: flex;
+      }
+
+      .file-name {
+        flex: 1;
+        font-size: 13px;
+        font-weight: 600;
+        color: #15803d;
+        word-break: break-all;
+      }
+
+      .file-count {
+        font-size: 12px;
+        color: #166534;
+        background: #dcfce7;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .file-remove {
+        font-size: 18px;
+        color: #9ca3af;
+        cursor: pointer;
+        line-height: 1;
+        padding: 2px 6px;
+        border-radius: 4px;
+        transition: background 0.15s, color 0.15s;
+      }
+
+      .file-remove:hover {
+        color: var(--danger);
+        background: rgba(239, 68, 68, 0.1);
+      }
+
+      /* 格式提示 */
+      .format-tip {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 14px;
+        padding: 10px 14px;
+        background: #f1f5f9;
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+        color: #475569;
+        line-height: 1.5;
+      }
+
+      .format-tip-icon {
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      /* URL 预览 */
+      .url-preview {
+        display: none;
+        margin-top: 16px;
+        max-height: 280px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+      }
+
+      .url-preview.visible {
+        display: block;
+      }
+
+      .url-preview-header {
+        position: sticky;
+        top: 0;
+        background: #f8fafc;
+        padding: 8px 14px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 2;
+      }
+
+      .url-preview table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      .url-preview th,
+      .url-preview td {
+        padding: 7px 12px;
+        text-align: left;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .url-preview th {
+        background: #f8fafc;
+        color: #64748b;
+        font-weight: 600;
+      }
+
+      .url-preview tr:hover {
+        background: #f8fafc;
+      }
+
+      .url-preview tr.illegal {
+        background: #fef2f2;
+        color: #991b1b;
+      }
+
+      .url-preview tr.duplicate {
+        background: #fffbeb;
+        color: #92400e;
+      }
+
+      /* ==================== 操作按钮栏 ==================== */
+      .action-bar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: var(--radius-sm);
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        text-decoration: none;
+        user-select: none;
+        line-height: 1.25;
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        box-shadow: none !important;
+      }
+
+      .btn-primary {
+        background: var(--primary-gradient);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(234, 88, 12, 0.32);
+      }
+
+      .btn-primary:not(:disabled):hover {
+        filter: brightness(1.06);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(234, 88, 12, 0.42);
+      }
+
+      .btn-primary:not(:disabled):active {
+        transform: translateY(0);
+      }
+
+      .btn-danger {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+      }
+
+      .btn-danger:not(:disabled):hover {
+        background: #fecaca;
+      }
+
+      .btn-secondary {
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+      }
+
+      .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+      }
+
+      .btn-soft-green {
+        background: #ecfdf5;
+        color: #065f46;
+        border: 1px solid #a7f3d0;
+      }
+
+      .btn-soft-green:hover {
+        background: #d1fae5;
+      }
+
+      /* ==================== 进度展示卡片 ==================== */
+      .progress-section {
+        display: none;
+      }
+
+      .progress-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 10px;
+      }
+
+      .progress-pct-big {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--primary);
+      }
+
+      .progress-text-fraction {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .progress-bar-wrap {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 16px;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: var(--primary-gradient);
+        border-radius: 999px;
+        width: 0%;
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .progress-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 8px;
+      }
+
+      .stat-chip {
+        padding: 8px 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+        text-align: center;
+        transition: all 0.15s;
+      }
+
+      .stat-chip-num {
+        font-size: 16px;
+        font-weight: 700;
+        display: block;
+        line-height: 1.2;
+      }
+
+      .stat-chip-label {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .stat-chip.stat-success {
+        border-color: #bbf7d0;
+        background: #f0fdf4;
+      }
+      .stat-chip.stat-success .stat-chip-num { color: #16a34a; }
+
+      .stat-chip.stat-fail {
+        border-color: #fecaca;
+        background: #fef2f2;
+      }
+      .stat-chip.stat-fail .stat-chip-num { color: #dc2626; }
+
+      .stat-chip.stat-skipped {
+        border-color: #fed7aa;
+        background: #fff7ed;
+      }
+      .stat-chip.stat-skipped .stat-chip-num { color: #d97706; }
+
+      .stat-chip.stat-manual {
+        border-color: #ddd6fe;
+        background: #f5f3ff;
+      }
+      .stat-chip.stat-manual .stat-chip-num { color: #7c3aed; }
+
+      .stat-chip.stat-pending {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+      }
+      .stat-chip.stat-pending .stat-chip-num { color: #475569; }
+
+      /* 保持历史兼容性的类名 */
+      .stat-item { display: inline-flex; }
+      .num {}
+
+      /* ==================== 侧边栏：AI 统计与状态 ==================== */
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .status-pill.idle { background: #f1f5f9; color: #475569; }
+      .status-pill.running { background: #ecfdf5; color: #059669; }
+      .status-pill.completed { background: #eff6ff; color: #2563eb; }
+      .status-pill.terminated { background: #fff7ed; color: #ea580c; }
+
+      .status-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .status-badge.idle { background: #f1f5f9; color: #475569; }
+      .status-badge.running { background: #ecfdf5; color: #059669; }
+      .status-badge.completed { background: #eff6ff; color: #2563eb; }
+      .status-badge.terminated { background: #fff7ed; color: #ea580c; }
+
+      .ai-metric-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13px;
+      }
+
+      .ai-metric-row:last-child {
+        border-bottom: none;
+      }
+
+      .ai-metric-label {
+        color: var(--text-muted);
+      }
+
+      .ai-metric-val {
+        font-weight: 700;
+        color: var(--text-main);
+      }
+
+      .balance {
+        font-weight: 700;
+      }
+
+      .hint {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.4;
+      }
+
+      .hint.warn {
+        color: #d97706;
+      }
+
+      /* ==================== SEO 数据追踪卡片 ==================== */
+      .seo-record-card {
+        margin-bottom: 24px;
+        transition: all 0.2s ease;
+      }
+
+      .seo-record-toggle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .seo-record-toggle-icon {
+        font-size: 13px;
+        color: var(--primary);
+        font-weight: 600;
+        padding: 4px 12px;
+        background: #eff6ff;
+        border-radius: 6px;
+        transition: background 0.15s ease;
+      }
+
+      .seo-record-toggle:hover .seo-record-toggle-icon {
+        background: #dbeafe;
+      }
+
+      .seo-record-body {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #f1f5f9;
+      }
+
+      .seo-record-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-md);
+        padding: 12px 18px;
+      }
+
+      .seo-record-site-box {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .seo-site-label {
+        font-size: 13px;
+        color: #64748b;
+        font-weight: 600;
+      }
+
+      .seo-site-val {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-main);
+        padding: 4px 10px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        max-width: 320px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .seo-record-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+      }
+
+      .seo-record-field {
+        min-width: 150px;
+      }
+
+      .seo-record-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 4px;
+      }
+
+      .seo-record-field input {
+        width: 100%;
+        height: 38px;
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        outline: none;
+        background: #ffffff;
+        box-sizing: border-box;
+      }
+
+      .seo-record-field input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+      }
+
+      .seo-record-table-wrap {
+        margin-top: 14px;
+        max-height: 280px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+        background: #ffffff;
+      }
+
+      .seo-record-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      .seo-record-table th,
+      .seo-record-table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: left;
+      }
+
+      .seo-record-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      .seo-record-table tr:hover td {
+        background-color: #fafafa;
+      }
+
+      .seo-record-cell-input {
+        width: 100%;
+        border: 1px solid transparent;
+        background: transparent;
+        padding: 5px 8px;
+        font-size: 13px;
+        border-radius: 4px;
+        color: var(--text-main);
+        font-family: inherit;
+        box-sizing: border-box;
+        transition: all 0.15s ease;
+      }
+
+      .seo-record-cell-input:hover {
+        background: #ffffff;
+        border-color: #cbd5e1;
+      }
+
+      .seo-record-cell-input:focus {
+        background: #ffffff;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        outline: none;
+      }
+
+      .seo-record-empty {
+        padding: 32px;
+        text-align: center;
+        font-size: 13px;
+        color: #94a3b8;
+      }
+
+      /* ==================== 结果统计面板 ==================== */
+      .stats-panel {
+        display: none;
+      }
+
+      .stats-panel.visible {
+        display: block;
+      }
+
+      .stats-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .stats-card {
+        padding: 12px 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+        text-align: center;
+      }
+
+      .stats-card-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      .stats-card-value {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+
+      .stats-card-value.total { color: #0f172a; }
+      .stats-card-value.success { color: #16a34a; }
+      .stats-card-value.skipped { color: #d97706; }
+      .stats-card-value.manual-required { color: #7c3aed; }
+      .stats-card-value.no-comment-box { color: #64748b; }
+      .stats-card-value.fail { color: #dc2626; }
+      .stats-card-value.rate { color: var(--primary); }
+
+      .stats-filter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+      }
+
+      .stats-filter-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+      }
+
+      .stats-filter select,
+      .stats-filter input {
+        padding: 6px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 12px;
+        background: #ffffff;
+        outline: none;
+      }
+
+      .stats-filter input[type='text'] {
+        flex: 1;
+        min-width: 140px;
+      }
+
+      .stats-count-label {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-left: auto;
+        white-space: nowrap;
+      }
+
+      .stats-table-wrap {
+        max-height: 440px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-sm);
+      }
+
+      .stats-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      .stats-table th,
+      .stats-table td {
+        padding: 9px 12px;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      .stats-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 600;
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        border-bottom: 1px solid #cbd5e1;
+      }
+
+      .stats-table tr:hover {
+        background: #f8fafc;
+      }
+
+      .stats-badge-tag {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .stats-badge-tag.success { background: #dcfce7; color: #15803d; }
+      .stats-badge-tag.skipped { background: #fef3c7; color: #b45309; }
+      .stats-badge-tag.fail { background: #fee2e2; color: #b91c1c; }
+      .stats-badge-tag.manual { background: #f3e8ff; color: #7e22ce; }
+      .stats-badge-tag.nocomment { background: #f1f5f9; color: #475569; }
+
+      /* 底部操作条 */
+      .footer-actions {
+        display: none;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+        justify-content: flex-end;
+      }
+
+      /* 历史面板表格高度限制 */
+      #historyPanel .stats-table-wrap {
+        max-height: 240px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+
+      <!-- 顶部 Header -->
+      <header class="header-bar">
+        <div class="brand-block">
+          <img src="assets/icons/sitepassport-logo.png" alt="SitePassport" class="brand-logo" />
+          <div class="brand-text">
+            <h1>
+              <span>批量外链评论矩阵</span>
+              <span class="brand-badge">Automation Matrix</span>
+            </h1>
+            <p class="brand-subtitle">智能自动打开目标网页 · 定位评论表单 · AI 撰写高转化评论 · 全流程自动回填与落盘</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- 双栏看板布局 -->
+      <div class="batch-dashboard">
+
+        <!-- 左侧核心操作区 -->
+        <div class="dashboard-main">
+
+          <!-- 上传与站点配置卡片 -->
+          <div class="card card-upload-box">
+            <div class="card-title">
+              <span class="card-title-icon">🎯</span>
+              <span>1. 选择推广站点 &amp; 导入目标 CSV</span>
+            </div>
+
+            <!-- 推广站点选择 -->
+            <div class="profile-section">
+              <div class="hint" style="font-weight: 600; color: #334155; margin-bottom: 4px;">当前发布评论的目标站点：</div>
+              <div class="profile-list" id="profileSelectionList"></div>
+              <div class="profile-summary" id="profileSelectionSummary">0 sites selected</div>
+            </div>
+
+            <!-- 智能上传拖拽区 -->
+            <div class="upload-zone" id="uploadZone">
+              <svg class="upload-icon-svg" viewBox="0 0 24 24">
+                <path d="M4 16.5v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1M12 4v12m0-12l-4 4m4-4l4 4"/>
+              </svg>
+              <div class="upload-text">拖拽 CSV 文件到此处，或点击浏览选择文件</div>
+              <div class="upload-hint">支持 .csv 文件，建议单次不超过 5,000 行</div>
+              <input type="file" id="fileInput" accept=".csv" multiple />
+            </div>
+
+            <!-- 已选文件胶囊 -->
+            <div class="file-info" id="fileInfo">
+              <span class="file-name" id="fileName"></span>
+              <span class="file-count" id="fileCount"></span>
+              <span class="file-remove" id="fileRemove" title="移除并重选文件">×</span>
+            </div>
+
+            <!-- 待处理 URL 预览表格 -->
+            <div class="url-preview" id="urlPreview">
+              <div class="url-preview-header">
+                <span>待处理 URL 队列预览</span>
+                <span id="duplicateCount" style="color: #ea580c; font-size: 11px;"></span>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>来源主域</th>
+                    <th>目标页面 URL</th>
+                  </tr>
+                </thead>
+                <tbody id="urlPreviewBody"></tbody>
+              </table>
+            </div>
+
+            <!-- 宽松格式说明 -->
+            <div class="format-tip">
+              <span class="format-tip-icon">✨</span>
+              <div>
+                <strong>智能格式适配：</strong>无论列名是 <code>原URL</code>、<code>URL</code>、<code>Target URL</code>、<code>Link</code>、<code>Website</code>、<code>网址</code>，还是纯网址列表，系统均能自动嗅探识别。
+              </div>
+            </div>
+          </div>
+
+          <!-- 任务控制与处理进度卡片 -->
+          <div class="card card-execution-box">
+            <div class="card-title">
+              <span class="card-title-icon">⚡</span>
+              <span>2. 任务执行控制与实时进度</span>
+            </div>
+
+            <!-- 操作按钮栏 -->
+            <div class="action-bar" id="actionBar">
+              <button class="btn btn-primary" id="startBtn" disabled>
+                ▶ 开始批量处理
+              </button>
+              <button class="btn btn-danger" id="stopBtn" style="display:none;">
+                ■ 停止
+              </button>
+            </div>
+
+            <!-- 处理进度区域 -->
+            <div class="progress-section" id="progressSection">
+              <div class="progress-header">
+                <span class="card-title" style="margin:0; font-size:14px;">处理进度</span>
+                <span class="progress-text-fraction" id="progressText">0/0 (0%)</span>
+              </div>
+              <div class="progress-bar-wrap">
+                <div class="progress-bar" id="progressBar"></div>
+              </div>
+              <div class="progress-stats-grid">
+                <div class="stat-chip stat-success">
+                  <span class="stat-chip-num" id="successCount">0</span>
+                  <span class="stat-chip-label">成功</span>
+                </div>
+                <div class="stat-chip stat-skipped">
+                  <span class="stat-chip-num" id="skippedCount">0</span>
+                  <span class="stat-chip-label">已存在</span>
+                </div>
+                <div class="stat-chip stat-manual">
+                  <span class="stat-chip-num" id="manualRequiredCount">0</span>
+                  <span class="stat-chip-label">需手动处理</span>
+                </div>
+                <div class="stat-chip stat-fail">
+                  <span class="stat-chip-num" id="failCount">0</span>
+                  <span class="stat-chip-label">失败</span>
+                </div>
+                <div class="stat-chip stat-pending">
+                  <span class="stat-chip-num" id="pendingCount">0</span>
+                  <span class="stat-chip-label">待处理</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 右侧辅助控制栏 -->
+        <div class="dashboard-side">
+
+          <!-- AI 调用与状态监控 -->
+          <div class="card">
+            <div class="card-title" style="justify-content: space-between;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="card-title-icon">🤖</span>
+                <span>AI 调用监控</span>
+              </div>
+              <span class="status-badge idle" id="statusBadge">空闲</span>
+            </div>
+
+            <div class="batch-ai-switcher" style="display:flex;align-items:center;gap:6px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;font-size:12px;">
+              <span style="color:#64748b;font-weight:600;white-space:nowrap;">当前 Key/模型:</span>
+              <select id="batchAiConfigSelect" style="flex:1;min-width:0;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;background:#fff;color:#0f172a;cursor:pointer;"></select>
+              <a href="options.html#apiConfig" target="_blank" style="color:#2563eb;text-decoration:none;white-space:nowrap;font-weight:600;margin-left:2px;" title="配置更多 OpenAI 兼容 Key">管理 ↗</a>
+            </div>
+
+            <div class="ai-metric-row">
+              <span class="ai-metric-label">预计调用次数</span>
+              <span class="ai-metric-val"><span id="estimatedAiCalls">0</span> 次</span>
+            </div>
+            <div class="ai-metric-row">
+              <span class="ai-metric-label">成功生成次数</span>
+              <span class="ai-metric-val"><span id="successfulAiGenerations">0</span> 次</span>
+            </div>
+            <div class="ai-metric-row">
+              <span class="ai-metric-label">Token 消耗量</span>
+              <span class="ai-metric-val"><span id="aiTokenUsage">0</span> tokens</span>
+            </div>
+            <div id="costHint" class="hint warn" style="display:none; margin-top:8px;"></div>
+          </div>
+
+          <!-- 运行参数配置卡片 -->
+          <div class="card">
+            <div class="card-title">
+              <span class="card-title-icon">⚙️</span>
+              <span>运行参数配置</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <label for="timeoutInput" style="font-size:13px;font-weight:500;color:#334155;white-space:nowrap;margin:0;">单页超时（秒）：</label>
+              <input
+                type="number"
+                id="timeoutInput"
+                min="10"
+                max="600"
+                value="180"
+                style="width:84px;padding:6px 10px;border-radius:6px;border:1px solid #cbd5e1;font-size:13px;outline:none;"
+              />
+              <span style="font-size:12px;color:#94a3b8;">范围 10~600s</span>
+            </div>
+
+            <!-- 保持 JS 兼容的隐藏选项 -->
+            <div style="display:none;">
+              <input type="checkbox" id="batchAutoGenerate" checked />
+              <input type="checkbox" id="batchAutoSubmit" checked />
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- 网站 SEO 效果追踪卡片（全宽独立展示，彻底解决狭窄挤压问题） -->
+      <div class="card seo-record-card" id="seoRecordCard">
+        <button class="card-title seo-record-toggle" id="seoRecordToggle" type="button" aria-expanded="false" aria-controls="seoRecordBody">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="card-title-icon">📈</span>
+            <span style="font-size:15px;font-weight:700;">网站 SEO 效果记录与 Ahrefs 追踪</span>
+            <span class="badge" style="font-size:11px;padding:2px 8px;border-radius:12px;background:#e0f2fe;color:#0369a1;font-weight:600;">外链效果沉淀</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:12px;color:#64748b;" id="seoRecordSummaryText">记录各站点的 DR 评分与外链增长曲线</span>
+            <span class="seo-record-toggle-icon" id="seoRecordToggleIcon">展开</span>
+          </div>
+        </button>
+        <div class="seo-record-body" id="seoRecordBody" hidden>
+          <div class="seo-record-toolbar">
+            <div class="seo-record-site-box">
+              <span class="seo-site-label">当前推广站点：</span>
+              <span class="seo-site-val" id="seoRecordWebsite">未配置</span>
+              <button class="btn btn-soft-green" id="ahrefsBtn" type="button" style="padding:7px 14px;font-size:12px;">
+                <span>🔍 打开 Ahrefs 查询外链数据</span>
+              </button>
+            </div>
+            <div class="seo-record-form">
+              <div class="seo-record-field">
+                <label for="drInput">域名评分 (DR)</label>
+                <input type="number" id="drInput" min="0" max="100" step="0.1" placeholder="例如：42" />
+              </div>
+              <div class="seo-record-field">
+                <label for="linkingWebsiteInput">链接网站数量 (Linking Web)</label>
+                <input type="number" id="linkingWebsiteInput" min="0" step="1" placeholder="例如：128" />
+              </div>
+              <button class="btn btn-primary" id="saveSeoRecordBtn" type="button" style="height:38px;padding:0 20px;">
+                <span>保存打点记录</span>
+              </button>
+            </div>
+          </div>
+          <div class="seo-record-status" id="seoRecordStatus" style="font-size:12px; margin-top:6px;"></div>
+          <div class="seo-record-table-wrap">
+            <table class="seo-record-table">
+              <thead>
+                <tr>
+                  <th style="width: 38%;">网站主域 / URL</th>
+                  <th style="width: 24%;">打点时间</th>
+                  <th style="width: 18%;">域名评分 (DR)</th>
+                  <th style="width: 20%;">链接网站数 (Linking Websites)</th>
+                </tr>
+              </thead>
+              <tbody id="seoRecordTableBody"></tbody>
+            </table>
+            <div class="seo-record-empty" id="seoRecordEmpty">暂无历史打点记录，可从 Ahrefs 获取最新 DR 与反链数后记录在此。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下方全宽：当前执行统计面板 -->
+      <div class="card stats-panel" id="statsPanel">
+        <div class="card-title">
+          <span class="card-title-icon">📊</span>
+          <span>执行结果明细与统计</span>
+        </div>
+
+        <!-- 汇总指标卡片行 -->
+        <div class="stats-summary">
+          <div class="stats-card">
+            <div class="stats-card-label">总数</div>
+            <div class="stats-card-value total" id="statsTotal">0</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-label">成功</div>
+            <div class="stats-card-value success" id="statsSuccess">0</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-label">已存在</div>
+            <div class="stats-card-value skipped" id="statsSkipped">0</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-label">需手动处理</div>
+            <div class="stats-card-value manual-required" id="statsManualRequired">0</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-label">无评论框</div>
+            <div class="stats-card-value no-comment-box" id="statsNoCommentBox">0</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-label">失败</div>
+            <div class="stats-card-value fail" id="statsFail">0</div>
+          </div>
+          <div class="stats-card">
+            <div class="stats-card-label">新评论成功率</div>
+            <div class="stats-card-value rate" id="statsRate">—</div>
+          </div>
+        </div>
+
+        <!-- 筛选与搜索工具条 -->
+        <div class="stats-filter">
+          <span class="stats-filter-label">筛选过滤：</span>
+          <select id="filterResult">
+            <option value="all">全部结果状态</option>
+            <option value="success">仅成功</option>
+            <option value="skipped">仅已存在</option>
+            <option value="manual_required">仅需手动处理</option>
+            <option value="no_comment_box">仅无评论框</option>
+            <option value="blocked_illegal">仅非法拦截</option>
+            <option value="fail">仅失败</option>
+          </select>
+          <select id="filterDomain">
+            <option value="all">全部来源主域</option>
+          </select>
+          <select id="filterTimeRange">
+            <option value="all">全部处理时段</option>
+            <option value="0-5">≤5秒</option>
+            <option value="5-15">5~15秒</option>
+            <option value="15-30">15~30秒</option>
+            <option value="30-60">30~60秒</option>
+            <option value="60+">>60秒</option>
+          </select>
+          <input type="text" id="filterKeyword" placeholder="搜索 URL 或 AI 评论内容…" />
+          <span class="stats-count-label" id="statsCountLabel">显示 0 / 0 条</span>
+        </div>
+
+        <!-- 结果数据表格 -->
+        <div class="stats-table-wrap" id="statsTableWrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>站点</th>
+                <th>目标页面</th>
+                <th>结果</th>
+                <th>错误信息</th>
+                <th>AI 生成内容</th>
+                <th>耗时</th>
+                <th>时间</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 底部导出与清空操作条 -->
+        <div class="footer-actions" id="footerActions" style="display:flex; margin-top:16px;">
+          <button class="btn btn-primary" id="exportBtn">📥 导出完整结果 CSV</button>
+          <button class="btn btn-secondary" id="clearBtn">清空当前批次</button>
+        </div>
+      </div>
+
+      <!-- 历史发送结果卡片 -->
+      <div class="card" id="historyPanel">
+        <div class="card-title" style="justify-content:space-between; gap:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="card-title-icon">📂</span>
+            <span>历史发送记录库</span>
+          </div>
+          <button class="btn btn-secondary" id="clearHistoryBtn" type="button" style="padding:5px 12px;font-size:12px;">清空历史</button>
+        </div>
+        <div class="hint" style="margin-bottom:12px;">关闭并重新打开浏览器或标签页后，所有历史发送明细在此处持久留存，可随时回溯查看。</div>
+        <div class="stats-table-wrap" style="max-height:280px;">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>站点</th>
+                <th>列表文件</th>
+                <th>总数</th>
+                <th>成功</th>
+                <th>已存在</th>
+                <th>失败</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+          <div class="seo-record-empty" id="historyEmpty">暂无历史发送记录</div>
+        </div>
+      </div>
+
+    </div>
+
+    <script src="papaparse.min.js"></script>
+    <script src="illegal-site-filter.js"></script>
+    <script src="batch.js"></script>
+  </body>
+</html>
